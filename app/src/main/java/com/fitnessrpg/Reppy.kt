@@ -37,28 +37,29 @@ private val ReppyCream = Color(0xFFFFE7C5)
 
 /** Mascota original dibujada en Compose: no necesita imágenes ni conexión. */
 @Composable
-fun ReppyCompanion(xp: Int, celebrationToken: Int) {
+fun ReppyCompanion(xp: Int, celebrationToken: Int, language: AppLanguage) {
     var exercising by remember { mutableStateOf(false) }
     var celebrating by remember { mutableStateOf(false) }
-    var greeting by remember { mutableStateOf("¡Hola! Soy Reppy.") }
+    var greeting by remember { mutableStateOf(tr(language, "reppy_hello")) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(language) {
+        greeting = tr(language, "reppy_hello")
         while (true) {
             delay(Random.nextLong(14000L, 24000L))
             exercising = true
-            greeting = "¡Una pequeña serie y seguimos!"
+            greeting = tr(language, "reppy_small_set")
             delay(3600L)
             exercising = false
-            greeting = "¡Buen trabajo! También toca descansar."
+            greeting = tr(language, "reppy_rest")
         }
     }
     LaunchedEffect(celebrationToken) {
         if (celebrationToken > 0) {
             celebrating = true
-            greeting = "¡Misión completada! ¡Bien hecho!"
+            greeting = tr(language, "reppy_done")
             delay(2200L)
             celebrating = false
-            greeting = "¿Qué aventura sigue?"
+            greeting = tr(language, "reppy_next")
         }
     }
 
@@ -140,14 +141,14 @@ fun ReppyCompanion(xp: Int, celebrationToken: Int) {
                 Text("REPPY", color = ReppyScarf, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 Text(
                     when {
-                        celebrating -> "¡Lo lograste!"
-                        exercising -> "¡Una serie pequeña!"
+                        celebrating -> tr(language, "reppy_success")
+                        exercising -> tr(language, "reppy_set")
                         else -> greeting
                     },
                     color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold
                 )
                 Text(
-                    if (exercising) "Reppy está haciendo sus repeticiones." else "Tu compañero de aventura · Nivel " + (xp / 100 + 1),
+                    if (exercising) tr(language, "reppy_working") else tr(language, "reppy_companion") + (xp / 100 + 1),
                     color = Color(0xFFA9B8D0), fontSize = 11.sp
                 )
             }
