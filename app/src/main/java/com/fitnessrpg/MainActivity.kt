@@ -149,7 +149,7 @@ private fun HomeScreen(xp: Int, done: Int, total: Int, decision: EngineDecision,
    }
   }
   SectionTitle(tr(language, "engine_status"))
-  StatusCard(decision)
+  StatusCard(decision, language)
   Text(tr(language, "open_missions"), color = Muted, fontSize = 12.sp)
  }
 }
@@ -171,15 +171,15 @@ private fun MissionsScreen(
   } else {
    missions.forEach { mission ->
     val isDone = mission.id in completed
+    val copy = missionTranslation(mission.id, language)
     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
-       val copy = missionTranslation(mission.id, language)
-      Text(copy.title, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+       Text(copy.title, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
        Text("+" + mission.xp + " XP", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
       }
       Text(copy.description, color = Muted, fontSize = 13.sp)
-      Text(mission.durationLabel + " • " + mission.category.replace('_', ' '), color = Neon, fontSize = 10.sp)
+      Text(copy.duration + " • " + if (language == AppLanguage.ENGLISH) mission.category.lowercase().replace('_', ' ') else mission.category.lowercase().replace('_', ' '), color = Neon, fontSize = 10.sp)
       Text(tr(language, "safety") + copy.safety, color = Muted, fontSize = 11.sp)
       Button(onClick = { onComplete(mission) }, enabled = !isDone, modifier = Modifier.fillMaxWidth()) {
        Text(if (isDone) tr(language, "completed") else tr(language, "mark_completed"))
@@ -250,8 +250,8 @@ private fun SourcesScreen(language: AppLanguage) {
     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
      Text(item.source.institution, color = Cyan, fontWeight = FontWeight.Bold)
      Text(item.ageGroup.name.replace('_', ' '), color = Neon, fontSize = 10.sp)
-     Text(item.summary, color = Color.White, fontSize = 13.sp)
-     Text(item.notes, color = Muted, fontSize = 11.sp)
+     Text(if (language == AppLanguage.SPANISH) when (item.ageGroup.name) { "CHILD_OR_TEEN" -> "Para edades de 5 a 17 años, la OMS recomienda un promedio de 60 minutos diarios de actividad física moderada a vigorosa, principalmente aeróbica, a lo largo de la semana."; "ADULT" -> "Para adultos, la OMS recomienda entre 150 y 300 minutos semanales de actividad aeróbica moderada, o una cantidad equivalente de actividad vigorosa."; else -> "Las personas mayores pueden seguir las recomendaciones aeróbicas para adultos cuando sea apropiado, junto con actividades variadas de equilibrio funcional y fuerza." } else item.summary, color = Color.White, fontSize = 13.sp)
+     Text(if (language == AppLanguage.SPANISH) when (item.ageGroup.name) { "CHILD_OR_TEEN" -> "Orientación poblacional, no una meta diaria personal ni un entrenamiento obligatorio. Las actividades deben ser agradables, variadas y adecuadas a la edad."; "ADULT" -> "Orientación poblacional; no determina qué es apropiado para una persona en particular."; else -> "La capacidad individual, las condiciones de salud y el riesgo de caídas importan; solicita orientación cualificada cuando sea necesario." } else item.notes, color = Muted, fontSize = 11.sp)
      Text(item.source.document, color = Muted, fontSize = 10.sp)
      Text(item.source.url, color = Cyan, fontSize = 10.sp)
      Text(tr(language, "published") + item.source.publicationYear, color = Muted, fontSize = 10.sp)
@@ -275,7 +275,7 @@ private fun StatusCard(decision: EngineDecision, language: AppLanguage) {
    SectionTitle(label)
    Text(if (language == AppLanguage.SPANISH) decision.explanation else when (decision.status) { EngineStatus.READY -> "The selected profile can use the reviewed general activity suggestions."; EngineStatus.GENERAL_GUIDANCE_ONLY -> "Only general information is available for this profile."; EngineStatus.PROFESSIONAL_REVIEW_REQUIRED -> "Personalized missions are paused. Please seek guidance from a trusted adult or healthcare professional."; EngineStatus.NOT_SUPPORTED -> "This profile is outside the supported scope of this version." }, color = Color.White, fontSize = 13.sp)
    decision.guideline?.let {
-    Text(it.summary, color = Muted, fontSize = 12.sp)
+    Text(if (language == AppLanguage.SPANISH) it.summary else "Public-health guidance for the selected age group. This is general information, not an individual exercise prescription.", color = Muted, fontSize = 12.sp)
     Text(tr(language, "source") + it.source.institution + " (" + it.source.publicationYear + ")", color = Cyan, fontSize = 10.sp)
    }
   }
