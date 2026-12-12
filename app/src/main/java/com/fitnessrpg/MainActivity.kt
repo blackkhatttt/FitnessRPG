@@ -179,7 +179,7 @@ private fun MissionsScreen(
        Text("+" + mission.xp + " XP", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
       }
       Text(copy.description, color = Muted, fontSize = 13.sp)
-      Text(copy.duration + " • " + if (language == AppLanguage.ENGLISH) mission.category.lowercase().replace('_', ' ') else mission.category.lowercase().replace('_', ' '), color = Neon, fontSize = 10.sp)
+      Text(copy.duration + " • " + missionCategory(mission.id, language), color = Neon, fontSize = 10.sp)
       Text(tr(language, "safety") + copy.safety, color = Muted, fontSize = 11.sp)
       Button(onClick = { onComplete(mission) }, enabled = !isDone, modifier = Modifier.fillMaxWidth()) {
        Text(if (isDone) tr(language, "completed") else tr(language, "mark_completed"))
@@ -248,11 +248,11 @@ private fun SourcesScreen(language: AppLanguage) {
   MedicalGuidelines.entries.forEach { item ->
    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-     Text(item.source.institution, color = Cyan, fontWeight = FontWeight.Bold)
+     Text(if (language == AppLanguage.SPANISH) "Organización Mundial de la Salud" else item.source.institution, color = Cyan, fontWeight = FontWeight.Bold)
      Text(item.ageGroup.name.replace('_', ' '), color = Neon, fontSize = 10.sp)
      Text(if (language == AppLanguage.SPANISH) when (item.ageGroup.name) { "CHILD_OR_TEEN" -> "Para edades de 5 a 17 años, la OMS recomienda un promedio de 60 minutos diarios de actividad física moderada a vigorosa, principalmente aeróbica, a lo largo de la semana."; "ADULT" -> "Para adultos, la OMS recomienda entre 150 y 300 minutos semanales de actividad aeróbica moderada, o una cantidad equivalente de actividad vigorosa."; else -> "Las personas mayores pueden seguir las recomendaciones aeróbicas para adultos cuando sea apropiado, junto con actividades variadas de equilibrio funcional y fuerza." } else item.summary, color = Color.White, fontSize = 13.sp)
      Text(if (language == AppLanguage.SPANISH) when (item.ageGroup.name) { "CHILD_OR_TEEN" -> "Orientación poblacional, no una meta diaria personal ni un entrenamiento obligatorio. Las actividades deben ser agradables, variadas y adecuadas a la edad."; "ADULT" -> "Orientación poblacional; no determina qué es apropiado para una persona en particular."; else -> "La capacidad individual, las condiciones de salud y el riesgo de caídas importan; solicita orientación cualificada cuando sea necesario." } else item.notes, color = Muted, fontSize = 11.sp)
-     Text(item.source.document, color = Muted, fontSize = 10.sp)
+     Text(if (language == AppLanguage.SPANISH) "Directrices de la OMS sobre actividad física y comportamiento sedentario" else item.source.document, color = Muted, fontSize = 10.sp)
      Text(item.source.url, color = Cyan, fontSize = 10.sp)
      Text(tr(language, "published") + item.source.publicationYear, color = Muted, fontSize = 10.sp)
     }
