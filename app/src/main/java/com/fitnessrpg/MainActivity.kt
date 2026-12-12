@@ -49,6 +49,7 @@ private fun FitnessRpgApp() {
  var restrictions by remember { mutableStateOf(false) }
  var symptoms by remember { mutableStateOf(false) }
  var tab by remember { mutableStateOf(Tab.HOME) }
+ var reppyCelebrationToken by remember { mutableIntStateOf(0) }
 
  val decision = AdaptiveFitnessEngine.evaluate(
   FitnessProfile(
@@ -85,11 +86,12 @@ private fun FitnessRpgApp() {
    ) {
     Header()
     when(tab) {
-     Tab.HOME -> HomeScreen(xp, completed.size, missions.size, decision)
+     Tab.HOME -> HomeScreen(xp, completed.size, missions.size, decision, reppyCelebrationToken)
      Tab.MISSIONS -> MissionsScreen(missions, completed, decision) { mission ->
       if (mission.id !in completed) {
        completed = completed + mission.id
        xp += mission.xp
+       reppyCelebrationToken++
        store.saveProgress(xp, completed)
       }
      }
@@ -125,10 +127,11 @@ private fun Header() {
 }
 
 @Composable
-private fun HomeScreen(xp: Int, done: Int, total: Int, decision: EngineDecision) {
+private fun HomeScreen(xp: Int, done: Int, total: Int, decision: EngineDecision, reppyCelebrationToken: Int) {
  val level = xp / 100 + 1
  val fraction = (xp % 100) / 100f
  Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+  ReppyCompanion(xp = xp, celebrationToken = reppyCelebrationToken)
   Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     SectionTitle("CENTRO DE MISIONES")
