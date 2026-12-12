@@ -50,6 +50,7 @@ private fun FitnessRpgApp() {
  var symptoms by remember { mutableStateOf(false) }
  var tab by remember { mutableStateOf(Tab.HOME) }
  var reppyCelebrationToken by remember { mutableIntStateOf(0) }
+ var language by remember { mutableStateOf(AppLanguage.fromCode(store.loadLanguage())) }
 
  val decision = AdaptiveFitnessEngine.evaluate(
   FitnessProfile(
@@ -74,7 +75,7 @@ private fun FitnessRpgApp() {
        selected = tab == item,
        onClick = { tab = item },
        icon = { Text(when(item) { Tab.HOME -> "⌂"; Tab.MISSIONS -> "✦"; Tab.PROFILE -> "◎"; Tab.SOURCES -> "⌘" }) },
-       label = { Text(when(item) { Tab.HOME -> "Inicio"; Tab.MISSIONS -> "Misiones"; Tab.PROFILE -> "Perfil"; Tab.SOURCES -> "Fuentes" }, fontSize = 10.sp) }
+       label = { Text(when(item) { Tab.HOME -> tr(language, "home"); Tab.MISSIONS -> tr(language, "missions"); Tab.PROFILE -> tr(language, "profile"); Tab.SOURCES -> tr(language, "sources") }, fontSize = 10.sp) }
       )
      }
     }
@@ -84,10 +85,10 @@ private fun FitnessRpgApp() {
     Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(18.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
    ) {
-    Header()
+    Header(language)
     when(tab) {
-     Tab.HOME -> HomeScreen(xp, completed.size, missions.size, decision, reppyCelebrationToken)
-     Tab.MISSIONS -> MissionsScreen(missions, completed, decision) { mission ->
+     Tab.HOME -> HomeScreen(xp, completed.size, missions.size, decision, reppyCelebrationToken, language)
+     Tab.MISSIONS -> MissionsScreen(missions, completed, decision, language) { mission ->
       if (mission.id !in completed) {
        completed = completed + mission.id
        xp += mission.xp
@@ -100,12 +101,13 @@ private fun FitnessRpgApp() {
        ageText = value.filter(Char::isDigit).take(3)
        store.saveAgeText(ageText)
       }, experience, { experience = it },
-      restrictions, { restrictions = it }, symptoms, { symptoms = it }, decision
+      restrictions, { restrictions = it }, symptoms, { symptoms = it }, decision,
+      language, { selected -> language = selected; store.saveLanguage(selected.code) }
      )
-     Tab.SOURCES -> SourcesScreen()
+     Tab.SOURCES -> SourcesScreen(language)
     }
     Text(
-     "Información educativa, no atención médica. No hagas ejercicio si te encuentras mal; detente y pide ayuda a un adulto de confianza o a un profesional sanitario si lo necesitas.",
+     tr(language, "educational_notice"),
      color = Muted, fontSize = 10.sp
     )
    }
@@ -114,11 +116,11 @@ private fun FitnessRpgApp() {
 }
 
 @Composable
-private fun Header() {
+private fun Header(language: AppLanguage) {
  Row(verticalAlignment = Alignment.CenterVertically) {
   Column(Modifier.weight(1f)) {
    Text("FITNESS RPG", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-   Text("Tu aventura empieza aquí", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+   Text(tr(language, "tagline"), color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
   }
   Surface(color = Panel, shape = RoundedCornerShape(12.dp)) {
    Text("AFE  •  0.2.0", color = Neon, modifier = Modifier.padding(10.dp), fontSize = 11.sp)
@@ -127,28 +129,28 @@ private fun Header() {
 }
 
 @Composable
-private fun HomeScreen(xp: Int, done: Int, total: Int, decision: EngineDecision, reppyCelebrationToken: Int) {
+private fun HomeScreen(xp: Int, done: Int, total: Int, decision: EngineDecision, reppyCelebrationToken: Int, language: AppLanguage) {
  val level = xp / 100 + 1
  val fraction = (xp % 100) / 100f
  Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-  ReppyCompanion(xp = xp, celebrationToken = reppyCelebrationToken)
+  ReppyCompanion(xp = xp, celebrationToken = reppyCelebrationToken, language = language)
   Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    SectionTitle("CENTRO DE MISIONES")
-    Text("Construye hábitos a tu ritmo.", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-    Text("Explora actividades agradables. Descansar también forma parte del progreso.", color = Muted, fontSize = 13.sp)
+    SectionTitle(tr(language, "mission_center"))
+    Text(tr(language, "build_habits"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+    Text(tr(language, "explore"), color = Muted, fontSize = 13.sp)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-     StatChip("NIVEL", level.toString().padStart(2, '0'))
+     StatChip(tr(language, "level"), level.toString().padStart(2, '0'))
      StatChip("XP", xp.toString())
-     StatChip("MISIONES", done.toString() + "/" + total.toString())
+     StatChip(tr(language, "missions_count"), done.toString() + "/" + total.toString())
     }
     LinearProgressIndicator(progress = fraction, modifier = Modifier.fillMaxWidth().height(7.dp), color = Neon, trackColor = Color(0xFF303A54))
-    Text((100 - (xp % 100)).toString() + " XP para el siguiente nivel", color = Muted, fontSize = 11.sp)
+    Text((100 - (xp % 100)).toString() + " " + tr(language, "next_level"), color = Muted, fontSize = 11.sp)
    }
   }
-  SectionTitle("ESTADO DEL MOTOR AFE")
+  SectionTitle(tr(language, "engine_status"))
   StatusCard(decision)
-  Text("Abre Misiones para explorar actividades disponibles. La XP no mide tu salud ni tu condición física.", color = Muted, fontSize = 12.sp)
+  Text(tr(language, "open_missions"), color = Muted, fontSize = 12.sp)
  }
 }
 
@@ -157,28 +159,30 @@ private fun MissionsScreen(
  missions: List<FitnessMission>,
  completed: Set<String>,
  decision: EngineDecision,
+ language: AppLanguage,
  onComplete: (FitnessMission) -> Unit
 ) {
  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-  SectionTitle("TABLERO DE MISIONES")
+  SectionTitle(tr(language, "mission_board"))
   if (decision.status != EngineStatus.READY && decision.status != EngineStatus.GENERAL_GUIDANCE_ONLY) {
-   StatusCard(decision)
+   StatusCard(decision, language)
   } else if (missions.isEmpty()) {
-   Text("No hay misiones disponibles para este perfil.", color = Muted)
+   Text(tr(language, "no_missions"), color = Muted)
   } else {
    missions.forEach { mission ->
     val isDone = mission.id in completed
     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
-       Text(mission.title, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+       val copy = missionTranslation(mission.id, language)
+      Text(copy.title, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
        Text("+" + mission.xp + " XP", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
       }
-      Text(mission.description, color = Muted, fontSize = 13.sp)
+      Text(copy.description, color = Muted, fontSize = 13.sp)
       Text(mission.durationLabel + " • " + mission.category.replace('_', ' '), color = Neon, fontSize = 10.sp)
-      Text("Seguridad: " + mission.safetyNote, color = Muted, fontSize = 11.sp)
+      Text(tr(language, "safety") + copy.safety, color = Muted, fontSize = 11.sp)
       Button(onClick = { onComplete(mission) }, enabled = !isDone, modifier = Modifier.fillMaxWidth()) {
-       Text(if (isDone) "COMPLETADA" else "MARCAR COMO COMPLETADA")
+       Text(if (isDone) tr(language, "completed") else tr(language, "mark_completed"))
       }
      }
     }
@@ -193,45 +197,54 @@ private fun ProfileScreen(
  experience: Experience, onExperience: (Experience) -> Unit,
  restrictions: Boolean, onRestrictions: (Boolean) -> Unit,
  symptoms: Boolean, onSymptoms: (Boolean) -> Unit,
- decision: EngineDecision
+ decision: EngineDecision,
+ language: AppLanguage,
+ onLanguage: (AppLanguage) -> Unit
 ) {
  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-  SectionTitle("TU PERFIL")
+  SectionTitle(tr(language, "your_profile"))
   Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text("Edad (opcional)", color = Color.White, fontWeight = FontWeight.SemiBold)
+    Text(tr(language, "age_optional"), color = Color.White, fontWeight = FontWeight.SemiBold)
     OutlinedTextField(
      value = age, onValueChange = onAge, modifier = Modifier.fillMaxWidth(),
-     placeholder = { Text("Puedes dejarlo vacío") }, singleLine = true,
+     placeholder = { Text(tr(language, "leave_blank")) }, singleLine = true,
      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
     )
-    Text("Experiencia", color = Color.White, fontWeight = FontWeight.SemiBold)
+    Text(tr(language, "experience"), color = Color.White, fontWeight = FontWeight.SemiBold)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-     FilterChip(selected = experience == Experience.BEGINNER, onClick = { onExperience(Experience.BEGINNER) }, label = { Text("Principiante") })
-     FilterChip(selected = experience == Experience.INTERMEDIATE, onClick = { onExperience(Experience.INTERMEDIATE) }, label = { Text("Con experiencia") })
+     FilterChip(selected = experience == Experience.BEGINNER, onClick = { onExperience(Experience.BEGINNER) }, label = { Text(tr(language, "beginner")) })
+     FilterChip(selected = experience == Experience.INTERMEDIATE, onClick = { onExperience(Experience.INTERMEDIATE) }, label = { Text(tr(language, "experienced")) })
     }
     Divider(color = Color(0xFF303A54))
-    SectionTitle("PRECAUCIONES · NO SE GUARDAN")
+    SectionTitle(tr(language, "precautions"))
     Row(verticalAlignment = Alignment.CenterVertically) {
      Checkbox(checked = restrictions, onCheckedChange = onRestrictions)
-     Text("Tengo una limitación o indicación médica relevante", color = Color.White, fontSize = 12.sp)
+     Text(tr(language, "restriction"), color = Color.White, fontSize = 12.sp)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
      Checkbox(checked = symptoms, onCheckedChange = onSymptoms)
-     Text("Ahora mismo me siento mal o tengo síntomas preocupantes", color = Color.White, fontSize = 12.sp)
+     Text(tr(language, "symptoms"), color = Color.White, fontSize = 12.sp)
     }
-    Text("No compartas diagnósticos ni detalles. Si marcas una precaución, el motor pausa las misiones personalizadas.", color = Muted, fontSize = 11.sp)
+    Text(tr(language, "privacy_note"), color = Muted, fontSize = 11.sp)
    }
   }
-  StatusCard(decision)
+  Divider(color = Color(0xFF303A54))
+  SectionTitle(tr(language, "language"))
+  Text(tr(language, "language_hint"), color = Muted, fontSize = 12.sp)
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+   FilterChip(selected = language == AppLanguage.SPANISH, onClick = { onLanguage(AppLanguage.SPANISH) }, label = { Text("🇲🇽 " + tr(language, "spanish")) })
+   FilterChip(selected = language == AppLanguage.ENGLISH, onClick = { onLanguage(AppLanguage.ENGLISH) }, label = { Text("🇺🇸 " + tr(language, "english")) })
+  }
+  StatusCard(decision, language)
  }
 }
 
 @Composable
-private fun SourcesScreen() {
+private fun SourcesScreen(language: AppLanguage) {
  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-  SectionTitle("BIBLIOTECA DE EVIDENCIA")
-  Text("Son referencias de salud pública, no recetas médicas individuales.", color = Muted, fontSize = 12.sp)
+  SectionTitle(tr(language, "evidence_library"))
+  Text(tr(language, "evidence_note"), color = Muted, fontSize = 12.sp)
   MedicalGuidelines.entries.forEach { item ->
    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -241,29 +254,29 @@ private fun SourcesScreen() {
      Text(item.notes, color = Muted, fontSize = 11.sp)
      Text(item.source.document, color = Muted, fontSize = 10.sp)
      Text(item.source.url, color = Cyan, fontSize = 10.sp)
-     Text("Publicación: " + item.source.publicationYear, color = Muted, fontSize = 10.sp)
+     Text(tr(language, "published") + item.source.publicationYear, color = Muted, fontSize = 10.sp)
     }
    }
   }
-  Text("Las fuentes deben revisarse antes de cada publicación.", color = Muted, fontSize = 11.sp)
+  Text(tr(language, "review_sources"), color = Muted, fontSize = 11.sp)
  }
 }
 
 @Composable
-private fun StatusCard(decision: EngineDecision) {
+private fun StatusCard(decision: EngineDecision, language: AppLanguage) {
  val label = when(decision.status) {
-  EngineStatus.READY -> "REFERENCIA DISPONIBLE"
-  EngineStatus.GENERAL_GUIDANCE_ONLY -> "MODO GENERAL"
-  EngineStatus.PROFESSIONAL_REVIEW_REQUIRED -> "PAUSA DE SEGURIDAD"
-  EngineStatus.NOT_SUPPORTED -> "FUERA DEL ALCANCE DE ESTA APP"
+  EngineStatus.READY -> tr(language, "available_reference")
+  EngineStatus.GENERAL_GUIDANCE_ONLY -> tr(language, "general_mode")
+  EngineStatus.PROFESSIONAL_REVIEW_REQUIRED -> tr(language, "safety_pause")
+  EngineStatus.NOT_SUPPORTED -> tr(language, "out_of_scope")
  }
  Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
   Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
    SectionTitle(label)
-   Text(decision.explanation, color = Color.White, fontSize = 13.sp)
+   Text(if (language == AppLanguage.SPANISH) decision.explanation else when (decision.status) { EngineStatus.READY -> "The selected profile can use the reviewed general activity suggestions."; EngineStatus.GENERAL_GUIDANCE_ONLY -> "Only general information is available for this profile."; EngineStatus.PROFESSIONAL_REVIEW_REQUIRED -> "Personalized missions are paused. Please seek guidance from a trusted adult or healthcare professional."; EngineStatus.NOT_SUPPORTED -> "This profile is outside the supported scope of this version." }, color = Color.White, fontSize = 13.sp)
    decision.guideline?.let {
     Text(it.summary, color = Muted, fontSize = 12.sp)
-    Text("Fuente: " + it.source.institution + " (" + it.source.publicationYear + ")", color = Cyan, fontSize = 10.sp)
+    Text(tr(language, "source") + it.source.institution + " (" + it.source.publicationYear + ")", color = Cyan, fontSize = 10.sp)
    }
   }
  }
