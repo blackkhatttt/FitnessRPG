@@ -63,7 +63,8 @@ private val translations = mapOf(
         "reppy_success" to "You did it!",
         "reppy_set" to "A little set!",
         "reppy_working" to "Reppy is doing a few reps.",
-        "reppy_companion" to "Your adventure companion · Level "
+        "reppy_companion" to "Your adventure companion · Level ",
+        "category_walk" to "Walking", "category_dance" to "Dance", "category_mobility" to "Gentle mobility", "category_play" to "Play", "category_general" to "General movement"
     ),
     "es" to mapOf(
         "tagline" to "Tu aventura empieza aquí",
@@ -118,7 +119,8 @@ private val translations = mapOf(
         "reppy_success" to "¡Lo lograste!",
         "reppy_set" to "¡Una serie pequeña!",
         "reppy_working" to "Reppy está haciendo sus repeticiones.",
-        "reppy_companion" to "Tu compañero de aventura · Nivel "
+        "reppy_companion" to "Tu compañero de aventura · Nivel ",
+        "category_walk" to "Paseo", "category_dance" to "Baile", "category_mobility" to "Movilidad suave", "category_play" to "Juego activo", "category_general" to "Movimiento general"
     )
 )
 
@@ -141,4 +143,15 @@ fun missionTranslation(id: String, language: AppLanguage): MissionTranslation {
         tr(language, "${prefix}_duration"),
         tr(language, "${prefix}_safety")
     )
+}
+
+fun missionCategory(id: String, language: AppLanguage): String {
+    val key = when (id) {
+        "easy_walk" -> "category_walk"
+        "free_dance" -> "category_dance"
+        "mobility_break" -> "category_mobility"
+        "play_break" -> "category_play"
+        else -> "category_general"
+    }
+    return tr(language, key)
 }
