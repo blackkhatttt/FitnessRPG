@@ -43,6 +43,7 @@ fun ReppyCompanion(xp: Int, celebrationToken: Int, language: AppLanguage) {
     var greeting by remember { mutableStateOf(tr(language, "reppy_hello")) }
 
     LaunchedEffect(language) {
+        exercising = false
         greeting = tr(language, "reppy_hello")
         while (true) {
             delay(Random.nextLong(14000L, 24000L))
