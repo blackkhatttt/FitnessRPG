@@ -23,6 +23,12 @@ class LocalProgressStore(context: Context) {
 
     fun loadAgeText(): String = preferences.getString(KEY_AGE, "").orEmpty()
 
+    fun loadLanguage(): String = preferences.getString(KEY_LANGUAGE, "es").orEmpty()
+
+    fun saveLanguage(value: String) {
+        preferences.edit().putString(KEY_LANGUAGE, value).apply()
+    }
+
     fun saveAgeText(value: String) {
         preferences.edit().putString(KEY_AGE, value).apply()
     }
@@ -31,5 +37,6 @@ class LocalProgressStore(context: Context) {
         const val KEY_XP = "xp"
         const val KEY_COMPLETED = "completed_missions"
         const val KEY_AGE = "age_text"
+        const val KEY_LANGUAGE = "language"
     }
 }
