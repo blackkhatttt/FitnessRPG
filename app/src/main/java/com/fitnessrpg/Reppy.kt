@@ -79,7 +79,8 @@ fun ReppyCompanion(xp: Int, celebrationToken: Int, language: AppLanguage) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF18253A))
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF18253A)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -106,6 +107,11 @@ fun ReppyCompanion(xp: Int, celebrationToken: Int, language: AppLanguage) {
                         moveTo(130f, 47f); lineTo(169f, 13f); lineTo(176f, 65f); close()
                     }
                     drawPath(ears, ReppyOrange)
+                    val innerEars = Path().apply {
+                        moveTo(77f, 48f); lineTo(80f, 27f); lineTo(101f, 48f); close()
+                        moveTo(141f, 48f); lineTo(163f, 27f); lineTo(165f, 51f); close()
+                    }
+                    drawPath(innerEars, ReppyDark)
                     drawCircle(ReppyOrange, 62f, Offset(121f, 76f))
                     drawCircle(ReppyCream, 8f, Offset(78f, 54f))
                     drawCircle(ReppyCream, 8f, Offset(162f, 54f))
@@ -113,9 +119,20 @@ fun ReppyCompanion(xp: Int, celebrationToken: Int, language: AppLanguage) {
                     drawCircle(Color.White, 7f, Offset(140f, 77f))
                     drawCircle(ReppyInk, 3.8f, Offset(103f, 78f))
                     drawCircle(ReppyInk, 3.8f, Offset(138f, 78f))
+                    drawCircle(Color.White, 2.2f, Offset(104f, 75f))
+                    drawCircle(Color.White, 2.2f, Offset(139f, 75f))
+                    drawCircle(Color(0xFFFFC2A5), 6f, Offset(88f, 91f))
+                    drawCircle(Color(0xFFFFC2A5), 6f, Offset(154f, 91f))
                     drawCircle(ReppyInk, 4f, Offset(121f, 94f))
+                    drawLine(ReppyInk, Offset(73f, 98f), Offset(49f, 94f), 1.8f, cap = StrokeCap.Round)
+                    drawLine(ReppyInk, Offset(74f, 105f), Offset(51f, 109f), 1.8f, cap = StrokeCap.Round)
+                    drawLine(ReppyInk, Offset(169f, 98f), Offset(193f, 94f), 1.8f, cap = StrokeCap.Round)
+                    drawLine(ReppyInk, Offset(168f, 105f), Offset(191f, 109f), 1.8f, cap = StrokeCap.Round)
                     drawLine(ReppyInk, Offset(121f, 97f), Offset(114f, 103f), 2.5f, cap = StrokeCap.Round)
                     drawLine(ReppyInk, Offset(121f, 97f), Offset(128f, 103f), 2.5f, cap = StrokeCap.Round)
+                    drawOval(ReppyCream.copy(alpha = .55f), Offset(96f, 137f), Size(51f, 45f))
+                    drawCircle(ReppyOrange, 7f, Offset(84f, 188f))
+                    drawCircle(ReppyOrange, 7f, Offset(155f, 188f))
                     drawRoundRect(ReppyScarf, Offset(77f, 112f), Size(91f, 18f), androidx.compose.ui.geometry.CornerRadius(8f))
                     drawRoundRect(ReppyScarf, Offset(145f, 119f), Size(18f, 48f), androidx.compose.ui.geometry.CornerRadius(7f))
                     drawCircle(Color(0xFFB5FFF0), 3f, Offset(90f, 121f))
