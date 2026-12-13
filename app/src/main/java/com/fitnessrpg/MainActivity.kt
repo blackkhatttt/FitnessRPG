@@ -23,6 +23,7 @@ import com.fitnessrpg.data.MedicalGuidelines
 import com.fitnessrpg.data.MissionCatalog
 import com.fitnessrpg.engine.AdaptiveFitnessEngine
 import com.fitnessrpg.models.*
+import java.time.LocalDate
 
 private val Night = Color(0xFF090D18)
 private val Panel = Color(0xFF151D30)
@@ -51,6 +52,15 @@ private fun FitnessRpgApp() {
  var tab by remember { mutableStateOf(Tab.HOME) }
  var reppyCelebrationToken by remember { mutableIntStateOf(0) }
  var language by remember { mutableStateOf(AppLanguage.fromCode(store.loadLanguage())) }
+ var workoutPreference by remember { mutableStateOf(store.loadWorkoutPreference()) }
+ var streak by remember { mutableIntStateOf(store.loadStreak()) }
+ val today = LocalDate.now()
+ val todayKey = today.toString()
+ val workoutMoves = WorkoutCatalog.forDay(today.dayOfYear, workoutPreference)
+ val workoutTitle = WorkoutCatalog.title(today.dayOfYear, language, workoutPreference)
+ var workoutDoneToday by remember { mutableStateOf(store.loadWorkoutCompletedToday(todayKey)) }
+ var sessionActive by remember { mutableStateOf(false) }
+ var sessionIndex by remember { mutableIntStateOf(0) }
 
  val decision = AdaptiveFitnessEngine.evaluate(
   FitnessProfile(
@@ -87,7 +97,23 @@ private fun FitnessRpgApp() {
    ) {
     Header(language)
     when(tab) {
-     Tab.HOME -> HomeScreen(xp, completed.size, missions.size, decision, reppyCelebrationToken, language)
+     Tab.HOME -> DailyWorkoutScreen(
+      xp, completed.size, missions.size, decision, reppyCelebrationToken, language,
+      workoutTitle, workoutMoves, streak, workoutDoneToday, sessionActive, sessionIndex,
+      onStart = { sessionIndex = 0; sessionActive = true },
+      onAdvance = {
+       if (sessionIndex >= workoutMoves.lastIndex) {
+        streak = store.completeWorkout(todayKey, today.minusDays(1).toString())
+        workoutDoneToday = true
+        sessionActive = false
+        xp += 30
+        store.saveProgress(xp, completed)
+        reppyCelebrationToken++
+        WorkoutStreakWidget.refresh(context)
+       } else sessionIndex++
+      },
+      onFinishEarly = { sessionActive = false }
+     )
      Tab.MISSIONS -> MissionsScreen(missions, completed, decision, language) { mission ->
       if (mission.id !in completed) {
        completed = completed + mission.id
@@ -102,7 +128,8 @@ private fun FitnessRpgApp() {
        store.saveAgeText(ageText)
       }, experience, { experience = it },
       restrictions, { restrictions = it }, symptoms, { symptoms = it }, decision,
-      language, { selected -> language = selected; store.saveLanguage(selected.code) }
+      language, { selected -> language = selected; store.saveLanguage(selected.code) },
+      workoutPreference, { selected -> workoutPreference = selected; store.saveWorkoutPreference(selected) }
      )
      Tab.SOURCES -> SourcesScreen(language)
     }
@@ -155,6 +182,72 @@ private fun HomeScreen(xp: Int, done: Int, total: Int, decision: EngineDecision,
 }
 
 @Composable
+private fun DailyWorkoutScreen(
+ xp: Int, done: Int, total: Int, decision: EngineDecision, celebrationToken: Int,
+ language: AppLanguage, workoutTitle: String, moves: List<WorkoutMove>, streak: Int,
+ workoutDone: Boolean, sessionActive: Boolean, sessionIndex: Int,
+ onStart: () -> Unit, onAdvance: () -> Unit, onFinishEarly: () -> Unit
+) {
+ val current = moves.getOrNull(sessionIndex)
+ Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+  ReppyCompanion(xp = xp, celebrationToken = celebrationToken, language = language)
+  Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
+   Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+     Column(Modifier.weight(1f)) {
+      SectionTitle(if (language == AppLanguage.SPANISH) "ENTRENAMIENTO DE HOY" else "TODAY'S WORKOUT")
+      Text(workoutTitle, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+     }
+     Text("🔥 $streak", color = Color(0xFFFFC46B), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    }
+    Text(WorkoutCatalog.description(language), color = Muted, fontSize = 13.sp)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+     StatChip("XP", xp.toString())
+     StatChip(if (language == AppLanguage.SPANISH) "RACHA" else "STREAK", streak.toString())
+     StatChip(if (language == AppLanguage.SPANISH) "PASOS" else "MOVES", moves.size.toString())
+    }
+    if (workoutDone) {
+     Text(if (language == AppLanguage.SPANISH) "¡Entrenamiento completado hoy! Descansar también es progreso. 🐱" else "Today's workout is complete! Rest is progress too. 🐱", color = Cyan, fontWeight = FontWeight.SemiBold)
+    } else if (sessionActive && current != null) {
+     LinearProgressIndicator(
+      progress = (sessionIndex + 1).toFloat() / moves.size.coerceAtLeast(1),
+      modifier = Modifier.fillMaxWidth().height(7.dp), color = Neon, trackColor = Color(0xFF303A54)
+     )
+     Text((if (language == AppLanguage.SPANISH) "MOVIMIENTO " else "MOVE ") + "${sessionIndex + 1}/${moves.size}", color = Neon, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+     Text(current.name(language), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+     Text(current.instruction(language), color = Muted, fontSize = 14.sp)
+     Text(current.amount(language), color = Cyan, fontWeight = FontWeight.Bold)
+     Text(if (language == AppLanguage.SPANISH) "Pausa entre movimientos: descansa el tiempo que necesites." else "Between moves: rest for as long as you need.", color = Muted, fontSize = 11.sp)
+     Button(onClick = onAdvance, modifier = Modifier.fillMaxWidth()) {
+      Text(if (sessionIndex == moves.lastIndex) { if (language == AppLanguage.SPANISH) "Terminar entrenamiento · +30 XP" else "Finish workout · +30 XP" } else { if (language == AppLanguage.SPANISH) "Siguiente movimiento" else "Next move" })
+     }
+     OutlinedButton(onClick = onFinishEarly, modifier = Modifier.fillMaxWidth()) {
+      Text(if (language == AppLanguage.SPANISH) "Terminar por ahora" else "Finish for now")
+     }
+    } else {
+     Text(if (language == AppLanguage.SPANISH) "Tu rutina incluye:" else "Your routine includes:", color = Color.White, fontWeight = FontWeight.SemiBold)
+     moves.forEachIndexed { index, move ->
+      Row(verticalAlignment = Alignment.CenterVertically) {
+       Text("${index + 1}.", color = Neon, fontWeight = FontWeight.Bold)
+       Spacer(Modifier.width(8.dp))
+       Column(Modifier.weight(1f)) {
+        Text(move.name(language), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(move.amount(language), color = Muted, fontSize = 11.sp)
+       }
+      }
+     }
+     Button(onClick = onStart, enabled = !workoutDone && (decision.status == EngineStatus.READY || decision.status == EngineStatus.GENERAL_GUIDANCE_ONLY), modifier = Modifier.fillMaxWidth()) {
+      Text(if (language == AppLanguage.SPANISH) "Comenzar entrenamiento" else "Start workout")
+     }
+    }
+   }
+  }
+  StatusCard(decision, language)
+  Text(if (language == AppLanguage.SPANISH) "Puedes omitir cualquier movimiento, adaptar el ritmo o detenerte. Si te sientes mal, no comiences o detente y pide ayuda a un adulto de confianza." else "You can skip any move, adapt the pace, or stop. If you feel unwell, do not start or stop and ask a trusted adult for help.", color = Muted, fontSize = 11.sp)
+ }
+}
+
+@Composable
 private fun MissionsScreen(
  missions: List<FitnessMission>,
  completed: Set<String>,
@@ -199,7 +292,9 @@ private fun ProfileScreen(
  symptoms: Boolean, onSymptoms: (Boolean) -> Unit,
  decision: EngineDecision,
  language: AppLanguage,
- onLanguage: (AppLanguage) -> Unit
+ onLanguage: (AppLanguage) -> Unit,
+ workoutPreference: String,
+ onWorkoutPreference: (String) -> Unit
 ) {
  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
   SectionTitle(tr(language, "your_profile"))
@@ -228,6 +323,14 @@ private fun ProfileScreen(
     }
     Text(tr(language, "privacy_note"), color = Muted, fontSize = 11.sp)
    }
+  }
+  Divider(color = Color(0xFF303A54))
+  SectionTitle(if (language == AppLanguage.SPANISH) "¿QUÉ ACTIVIDAD PREFIERES?" else "WHICH ACTIVITY DO YOU PREFER?")
+  Text(if (language == AppLanguage.SPANISH) "Esto solo ayuda a elegir el estilo de tus entrenamientos. Puedes cambiarlo cuando quieras." else "This only helps choose the style of your workouts. You can change it anytime.", color = Muted, fontSize = 12.sp)
+  Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+   FilterChip(selected = workoutPreference == "variety", onClick = { onWorkoutPreference("variety") }, label = { Text(if (language == AppLanguage.SPANISH) "Variado" else "Variety") })
+   FilterChip(selected = workoutPreference == "dance", onClick = { onWorkoutPreference("dance") }, label = { Text(if (language == AppLanguage.SPANISH) "Baile" else "Dance") })
+   FilterChip(selected = workoutPreference == "walk", onClick = { onWorkoutPreference("walk") }, label = { Text(if (language == AppLanguage.SPANISH) "Caminar" else "Walking") })
   }
   Divider(color = Color(0xFF303A54))
   SectionTitle(tr(language, "language"))
