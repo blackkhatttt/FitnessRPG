@@ -153,7 +153,7 @@ private fun Header(language: AppLanguage) {
    Text(tr(language, "tagline"), color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
   }
   Surface(color = Panel, shape = RoundedCornerShape(12.dp)) {
-   Text("AFE  •  0.2.0", color = Neon, modifier = Modifier.padding(10.dp), fontSize = 11.sp)
+   Text("AFE  •  0.3.0", color = Neon, modifier = Modifier.padding(10.dp), fontSize = 11.sp)
   }
  }
 }
