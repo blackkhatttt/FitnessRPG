@@ -205,12 +205,12 @@ private fun DailyWorkoutScreen(
     Row(verticalAlignment = Alignment.CenterVertically) {
      Column(Modifier.weight(1f)) {
       SectionTitle(if (language == AppLanguage.SPANISH) "ENTRENAMIENTO DE HOY" else "TODAY'S WORKOUT")
-      Text(workoutTitle, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+      Text(workoutTitle, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
      }
      Text("🔥 $streak", color = Color(0xFFFFC46B), fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
     Text(WorkoutCatalog.description(language, location), color = Muted, fontSize = 13.sp)
-    Text(WorkoutCatalog.warmup(language), color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    Surface(color = Color(0xFF102B38), shape = RoundedCornerShape(14.dp)) { Text(WorkoutCatalog.warmup(language), color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(12.dp)) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
      StatChip("XP", xp.toString())
      StatChip(if (language == AppLanguage.SPANISH) "RACHA" else "STREAK", streak.toString())
@@ -228,6 +228,7 @@ private fun DailyWorkoutScreen(
      Text(current.instruction(language), color = Muted, fontSize = 14.sp)
      Text(current.amount(language), color = Cyan, fontWeight = FontWeight.Bold)
      Text((if (language == AppLanguage.SPANISH) "Equipo: " else "Equipment: ") + current.equipment(language), color = Neon, fontSize = 12.sp)
+     ExerciseDemo(current, language)
      Text(if (language == AppLanguage.SPANISH) "Pausa entre movimientos: descansa el tiempo que necesites." else "Between moves: rest for as long as you need.", color = Muted, fontSize = 11.sp)
      Button(onClick = onAdvance, modifier = Modifier.fillMaxWidth()) {
       Text(if (sessionIndex == moves.lastIndex) { if (language == AppLanguage.SPANISH) "Terminar entrenamiento · +30 XP" else "Finish workout · +30 XP" } else { if (language == AppLanguage.SPANISH) "Siguiente movimiento" else "Next move" })
@@ -254,7 +255,7 @@ private fun DailyWorkoutScreen(
    }
   }
   StatusCard(decision, language)
-  Text(WorkoutCatalog.cooldown(language), color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+  Surface(color = Color(0xFF102B38), shape = RoundedCornerShape(14.dp)) { Text(WorkoutCatalog.cooldown(language), color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(12.dp)) }
   Text(if (language == AppLanguage.SPANISH) "Puedes omitir cualquier movimiento, adaptar el ritmo o detenerte. Si te sientes mal, no comiences o detente y pide ayuda a un adulto de confianza." else "You can skip any move, adapt the pace, or stop. If you feel unwell, do not start or stop and ask a trusted adult for help.", color = Muted, fontSize = 11.sp)
  }
 }
