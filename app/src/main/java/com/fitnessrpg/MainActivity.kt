@@ -44,12 +44,13 @@ private fun FitnessRpgApp() {
  val context = LocalContext.current
  val store = remember { LocalProgressStore(context) }
  var ageText by remember { mutableStateOf(store.loadAgeText()) }
- var experience by remember { mutableStateOf(Experience.BEGINNER) }
+ var experience by remember { mutableStateOf(if (store.loadExperience() == "INTERMEDIATE") Experience.INTERMEDIATE else Experience.BEGINNER) }
+ var setupCompleted by remember { mutableStateOf(store.loadSetupCompleted()) }
  var xp by remember { mutableIntStateOf(store.loadXp()) }
  var completed by remember { mutableStateOf(store.loadCompletedMissionIds()) }
  var restrictions by remember { mutableStateOf(false) }
  var symptoms by remember { mutableStateOf(false) }
- var tab by remember { mutableStateOf(Tab.HOME) }
+ var tab by remember { mutableStateOf(if (store.loadSetupCompleted()) Tab.HOME else Tab.PROFILE) }
  var reppyCelebrationToken by remember { mutableIntStateOf(0) }
  var language by remember { mutableStateOf(AppLanguage.fromCode(store.loadLanguage())) }
  var workoutPreference by remember { mutableStateOf(store.loadWorkoutPreference()) }
@@ -126,10 +127,12 @@ private fun FitnessRpgApp() {
       ageText, { value ->
        ageText = value.filter(Char::isDigit).take(3)
        store.saveAgeText(ageText)
-      }, experience, { experience = it },
+      }, experience, { experience = it; store.saveExperience(it.name) },
       restrictions, { restrictions = it }, symptoms, { symptoms = it }, decision,
       language, { selected -> language = selected; store.saveLanguage(selected.code) },
-      workoutPreference, { selected -> workoutPreference = selected; store.saveWorkoutPreference(selected) }
+      workoutPreference, { selected -> workoutPreference = selected; store.saveWorkoutPreference(selected) },
+      showContinue = !setupCompleted,
+      onContinue = { setupCompleted = true; store.saveSetupCompleted(true); tab = Tab.HOME }
      )
      Tab.SOURCES -> SourcesScreen(language)
     }
@@ -294,7 +297,9 @@ private fun ProfileScreen(
  language: AppLanguage,
  onLanguage: (AppLanguage) -> Unit,
  workoutPreference: String,
- onWorkoutPreference: (String) -> Unit
+ onWorkoutPreference: (String) -> Unit,
+ showContinue: Boolean,
+ onContinue: () -> Unit
 ) {
  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
   SectionTitle(tr(language, "your_profile"))
@@ -340,6 +345,11 @@ private fun ProfileScreen(
    FilterChip(selected = language == AppLanguage.ENGLISH, onClick = { onLanguage(AppLanguage.ENGLISH) }, label = { Text("🇺🇸 " + tr(language, "english")) })
   }
   StatusCard(decision, language)
+  if (showContinue) {
+   Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+    Text(if (language == AppLanguage.SPANISH) "Guardar y comenzar" else "Save and start")
+   }
+  }
  }
 }
 
