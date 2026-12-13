@@ -36,16 +36,24 @@ object WorkoutCatalog {
         WorkoutMove("Vuelta a la calma", "Cool down", "Quédate quieto o siéntate un momento. No necesitas completar todos los pasos.", "Stand still or sit for a moment. You do not need to complete every step.", "30 segundos", "30 seconds")
     )
 
-    fun forDay(dayOfYear: Int): List<WorkoutMove> = when (dayOfYear % 3) {
-        0 -> mobility
-        1 -> rhythm
-        else -> reset
+    fun forDay(dayOfYear: Int, preference: String = "variety"): List<WorkoutMove> = when (preference) {
+        "dance" -> rhythm
+        "walk" -> reset
+        else -> when (dayOfYear % 3) {
+            0 -> mobility
+            1 -> rhythm
+            else -> reset
+        }
     }
 
-    fun title(dayOfYear: Int, language: AppLanguage): String = when (dayOfYear % 3) {
+    fun title(dayOfYear: Int, language: AppLanguage, preference: String = "variety"): String = when (preference) {
+        "dance" -> if (language == AppLanguage.SPANISH) "Ritmo y diversión" else "Rhythm and fun"
+        "walk" -> if (language == AppLanguage.SPANISH) "Paseo y reinicio" else "Walk and reset"
+        else -> when (dayOfYear % 3) {
         0 -> if (language == AppLanguage.SPANISH) "Movimiento equilibrado" else "Balanced movement"
         1 -> if (language == AppLanguage.SPANISH) "Ritmo y diversión" else "Rhythm and fun"
         else -> if (language == AppLanguage.SPANISH) "Paseo y reinicio" else "Walk and reset"
+        }
     }
 
     fun description(language: AppLanguage): String =
