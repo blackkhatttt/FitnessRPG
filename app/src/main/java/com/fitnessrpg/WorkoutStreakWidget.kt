@@ -24,7 +24,7 @@ class WorkoutStreakWidget : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_workout_streak)
                 views.setTextViewText(R.id.widget_title, "FITNESS RPG")
                 views.setTextViewText(R.id.widget_streak_label, if (language == AppLanguage.SPANISH) "RACHA" else "STREAK")
-                views.setTextViewText(R.id.widget_streak, "🔥 ${store.loadStreak()}")
+                views.setTextViewText(R.id.widget_streak, "🔥 ${store.loadCurrentStreak(LocalDate.now().toString(), LocalDate.now().minusDays(1).toString())}")
                 views.setTextViewText(R.id.widget_status, if (done) {
                     if (language == AppLanguage.SPANISH) "Entrenamiento completado ✓" else "Workout completed ✓"
                 } else {
