@@ -1,62 +1,60 @@
 package com.fitnessrpg
 
 data class WorkoutMove(
-    val nameEs: String,
-    val nameEn: String,
-    val instructionEs: String,
-    val instructionEn: String,
-    val amountEs: String,
-    val amountEn: String,
-    val restSeconds: Int = 20
+    val nameEs: String, val nameEn: String,
+    val instructionEs: String, val instructionEn: String,
+    val amountEs: String, val amountEn: String,
+    val equipmentEs: String = "Ninguno", val equipmentEn: String = "None"
 ) {
     fun name(language: AppLanguage) = if (language == AppLanguage.SPANISH) nameEs else nameEn
     fun instruction(language: AppLanguage) = if (language == AppLanguage.SPANISH) instructionEs else instructionEn
     fun amount(language: AppLanguage) = if (language == AppLanguage.SPANISH) amountEs else amountEn
+    fun equipment(language: AppLanguage) = if (language == AppLanguage.SPANISH) equipmentEs else equipmentEn
 }
 
-/** Gentle, equipment-free activity ideas. This is not a medical or individualized prescription. */
+/** General movement guidance, not a medical or individualized exercise prescription. */
 object WorkoutCatalog {
-    private val mobility = listOf(
-        WorkoutMove("Marcha suave", "Easy march", "Camina en el mismo sitio a un ritmo cómodo. Puedes sujetarte a una silla.", "Walk in place at a comfortable pace. You may hold a chair.", "45 segundos", "45 seconds"),
-        WorkoutMove("Círculos de hombros", "Shoulder circles", "Haz círculos pequeños y lentos con los hombros, sin forzar.", "Make small, slow shoulder circles without forcing the movement.", "8 círculos", "8 circles"),
-        WorkoutMove("Sentarse y levantarse", "Chair sit-to-stand", "Desde una silla estable, levántate y vuelve a sentarte con control. Omite si no te resulta cómodo.", "From a stable chair, stand up and sit down with control. Skip if it feels uncomfortable.", "4–6 repeticiones", "4–6 repetitions"),
-        WorkoutMove("Empujes en pared", "Wall presses", "Apoya las manos en una pared y acerca suavemente el pecho; vuelve sin bloquear los codos.", "Place your hands on a wall, gently bring your chest closer, then return without locking your elbows.", "4–6 repeticiones", "4–6 repetitions"),
-        WorkoutMove("Estiramiento cómodo", "Comfortable stretch", "Mueve brazos y piernas suavemente dentro de un rango cómodo. No rebotes.", "Gently move your arms and legs within a comfortable range. Do not bounce.", "30 segundos", "30 seconds")
+    private val bodyweight = listOf(
+        WorkoutMove("Sentarse y levantarse", "Chair sit-to-stand", "Desde una silla estable, inclina ligeramente el tronco y ponte de pie. Vuelve a sentarte con control; usa las manos si lo necesitas.", "From a stable chair, lean slightly forward and stand. Sit back down with control; use your hands if needed.", "6 repeticiones cómodas", "6 comfortable repetitions", "Silla estable", "Stable chair"),
+        WorkoutMove("Empujes en pared", "Wall push-ups", "Coloca las manos en la pared a la altura del pecho. Flexiona los codos acercando el cuerpo y empuja para volver. Mantén el cuerpo alineado.", "Place hands on a wall at chest height. Bend elbows to bring your body closer, then push back. Keep your body aligned.", "6 repeticiones", "6 repetitions"),
+        WorkoutMove("Puente de glúteos", "Glute bridge", "Túmbate boca arriba en una superficie cómoda, rodillas flexionadas. Eleva suavemente la cadera sin arquear la espalda y baja despacio.", "Lie on your back on a comfortable surface, knees bent. Gently lift hips without arching your back, then lower slowly.", "6 repeticiones", "6 repetitions", "Tapete opcional", "Mat optional"),
+        WorkoutMove("Elevación de talones", "Calf raises", "De pie detrás de una silla estable, sujétate y eleva los talones lentamente. Baja con control.", "Stand behind a stable chair, hold it for support, and slowly raise your heels. Lower with control.", "8 repeticiones", "8 repetitions", "Silla estable", "Stable chair")
     )
-    private val rhythm = listOf(
-        WorkoutMove("Marcha con música", "March to music", "Pon música y marcha suavemente en el sitio, o mueve los brazos sentado.", "Play music and gently march in place, or move your arms while seated.", "Una canción corta", "One short song"),
-        WorkoutMove("Paso lateral", "Side steps", "Da pasos pequeños de lado a lado, con espacio libre alrededor.", "Take small side steps with clear space around you.", "30 segundos", "30 seconds"),
-        WorkoutMove("Brazos al ritmo", "Arms to the beat", "Mueve los brazos al ritmo que te resulte agradable.", "Move your arms to a rhythm that feels comfortable.", "30 segundos", "30 seconds"),
-        WorkoutMove("Pausa y respiración", "Pause and breathe", "Descansa y respira con normalidad. Puedes terminar aquí.", "Rest and breathe normally. You can finish here.", "30 segundos", "30 seconds")
-    )
-    private val reset = listOf(
-        WorkoutMove("Caminar cómodamente", "Comfortable walk", "Camina por un lugar seguro a tu propio ritmo. También puedes marchar suavemente en casa.", "Walk somewhere safe at your own pace. You can also gently march indoors.", "2–5 minutos, opcional", "2–5 minutes, optional"),
-        WorkoutMove("Movilidad de brazos", "Arm mobility", "Sube y baja los brazos solo hasta donde sea cómodo.", "Raise and lower your arms only as far as is comfortable.", "6 repeticiones", "6 repetitions"),
-        WorkoutMove("Talones arriba", "Heel raises", "Sujétate a una silla estable y eleva suavemente los talones; omite si no te sientes estable.", "Hold a stable chair and gently lift your heels; skip if you do not feel steady.", "5 repeticiones", "5 repetitions"),
-        WorkoutMove("Vuelta a la calma", "Cool down", "Quédate quieto o siéntate un momento. No necesitas completar todos los pasos.", "Stand still or sit for a moment. You do not need to complete every step.", "30 segundos", "30 seconds")
-    )
+    private val bandMove = WorkoutMove("Remo con banda", "Resistance-band row", "Usa únicamente un anclaje diseñado para bandas. Tira llevando los codos atrás, sin encoger los hombros. Si no hay anclaje seguro, omite el ejercicio.", "Use only an anchor designed for resistance bands. Pull elbows back without shrugging. Skip if there is no safe anchor.", "6 repeticiones suaves", "6 gentle repetitions", "Banda y anclaje seguro", "Band and secure anchor")
+    private val dumbbellMove = WorkoutMove("Remo apoyado con mancuerna ligera", "Supported light dumbbell row", "Apoya una mano en un banco estable y mantén la espalda cómoda. Lleva la mancuerna ligera hacia la cadera sin girar el tronco. Pide que revisen tu técnica.", "Support one hand on a stable bench and keep your back comfortable. Bring a light dumbbell toward your hip without twisting. Ask someone to check your form.", "6 por lado, con supervisión", "6 per side, supervised", "Mancuerna ligera y banco", "Light dumbbell and bench")
+    private val machineMove = WorkoutMove("Remo sentado en máquina", "Seated machine row", "Pide a un instructor que ajuste el asiento. Usa la resistencia mínima cómoda y tira sin balancearte. No fuerces el recorrido.", "Ask an instructor to adjust the seat. Use the lowest comfortable resistance and pull without rocking. Do not force the range.", "6–8 repeticiones fáciles, supervisadas", "6–8 easy supervised repetitions", "Máquina ajustada por instructor", "Machine adjusted by instructor")
 
-    fun forDay(dayOfYear: Int, preference: String = "variety"): List<WorkoutMove> = when (preference) {
-        "dance" -> rhythm
-        "walk" -> reset
-        else -> when (dayOfYear % 3) {
-            0 -> mobility
-            1 -> rhythm
-            else -> reset
-        }
+    fun forDay(dayOfYear: Int, preference: String = "variety", location: String = "home", equipment: Set<String> = emptySet()): List<WorkoutMove> {
+        if (preference == "walk") return listOf(
+            WorkoutMove("Caminata cómoda", "Comfortable walk", "Camina por una ruta segura a un ritmo que permita conversar. Puedes parar cuando quieras.", "Walk on a safe route at a conversational pace. Stop whenever you like.", "5–10 minutos opcionales", "5–10 optional minutes"),
+            WorkoutMove("Movilidad de hombros", "Shoulder mobility", "Haz círculos pequeños y lentos, sin forzar.", "Make small, slow circles without forcing.", "6 círculos", "6 circles")
+        )
+        if (preference == "dance") return listOf(
+            WorkoutMove("Baile libre", "Free dance", "Elige música y muévete como te resulte agradable. También puedes hacerlo sentado.", "Choose music and move in a way that feels comfortable. You can also do it seated.", "Una canción corta", "One short song"),
+            WorkoutMove("Pasos laterales", "Side steps", "Da pasos pequeños de lado a lado, con espacio libre alrededor.", "Take small side steps with clear space around you.", "30 segundos opcionales", "30 optional seconds")
+        )
+        val result = mutableListOf<WorkoutMove>()
+        if (location == "gym" && "machines" in equipment) result += machineMove
+        if ("bands" in equipment) result += bandMove
+        if ("dumbbells" in equipment) result += dumbbellMove
+        result += bodyweight.take(if (result.isEmpty()) 3 else 2)
+        return result.take(4)
     }
+
+    fun warmup(language: AppLanguage) = if (language == AppLanguage.SPANISH)
+        "CALENTAMIENTO · 3–5 min: camina suavemente, mueve hombros y brazos y haz pasos laterales pequeños. Empieza fácil; no debe doler."
+    else "WARM-UP · 3–5 min: walk gently, move shoulders and arms, and take small side steps. Start easy; nothing should hurt."
+
+    fun cooldown(language: AppLanguage) = if (language == AppLanguage.SPANISH)
+        "VUELTA A LA CALMA · 2–3 min: camina despacio, respira con normalidad y mueve suavemente las zonas trabajadas. No fuerces estiramientos."
+    else "COOL-DOWN · 2–3 min: walk slowly, breathe normally, and gently move the areas you used. Do not force stretches."
 
     fun title(dayOfYear: Int, language: AppLanguage, preference: String = "variety"): String = when (preference) {
         "dance" -> if (language == AppLanguage.SPANISH) "Ritmo y diversión" else "Rhythm and fun"
         "walk" -> if (language == AppLanguage.SPANISH) "Paseo y reinicio" else "Walk and reset"
-        else -> when (dayOfYear % 3) {
-        0 -> if (language == AppLanguage.SPANISH) "Movimiento equilibrado" else "Balanced movement"
-        1 -> if (language == AppLanguage.SPANISH) "Ritmo y diversión" else "Rhythm and fun"
-        else -> if (language == AppLanguage.SPANISH) "Paseo y reinicio" else "Walk and reset"
-        }
+        else -> if (language == AppLanguage.SPANISH) "Fuerza básica y movilidad" else "Basic strength and mobility"
     }
-
-    fun description(language: AppLanguage): String =
-        if (language == AppLanguage.SPANISH) "Una rutina breve y adaptable. Haz pausas, omite cualquier movimiento y termina cuando quieras."
-        else "A short, adaptable routine. Take breaks, skip any movement, and finish whenever you like."
+    fun description(language: AppLanguage, location: String = "home") = if (language == AppLanguage.SPANISH)
+        "Plan general adaptable para " + (if (location == "gym") "gimnasio" else "casa") + ". Usa solo equipo disponible; no entrenes al límite."
+    else "Adaptable general plan for " + (if (location == "gym") "the gym" else "home") + ". Use available equipment; do not train to your limit."
 }
