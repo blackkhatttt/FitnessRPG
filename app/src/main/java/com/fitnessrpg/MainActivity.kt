@@ -152,13 +152,28 @@ private fun FitnessRpgApp() {
 
 @Composable
 private fun Header(language: AppLanguage) {
- Row(verticalAlignment = Alignment.CenterVertically) {
-  Column(Modifier.weight(1f)) {
-   Text("FITNESS RPG", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-   Text(tr(language, "tagline"), color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-  }
-  Surface(color = Panel, shape = RoundedCornerShape(12.dp)) {
-   Text("AFE  •  0.3.0", color = Neon, modifier = Modifier.padding(10.dp), fontSize = 11.sp)
+ Card(
+  modifier = Modifier.fillMaxWidth(),
+  colors = CardDefaults.cardColors(containerColor = Color(0xFF17243A)),
+  shape = RoundedCornerShape(24.dp),
+  elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+ ) {
+  Row(
+   modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp),
+   verticalAlignment = Alignment.CenterVertically
+  ) {
+   Surface(color = Color(0xFF263A52), shape = RoundedCornerShape(18.dp)) {
+    Text("🐾", modifier = Modifier.padding(12.dp), fontSize = 25.sp)
+   }
+   Spacer(Modifier.width(13.dp))
+   Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Text("FITNESS RPG", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.5.sp)
+    Text(tr(language, "tagline"), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+    Text(if (language == AppLanguage.SPANISH) "MUÉVETE · JUEGA · DESCANSA" else "MOVE · PLAY · REST", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
+   }
+   Surface(color = Color(0xFF292747), shape = RoundedCornerShape(12.dp)) {
+    Text("0.3.0", color = Neon, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+   }
   }
  }
 }
