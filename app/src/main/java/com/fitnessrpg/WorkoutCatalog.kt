@@ -15,7 +15,7 @@ data class WorkoutMove(
 /** General movement guidance, not a medical or individualized exercise prescription. */
 object WorkoutCatalog {
     private val bodyweight = listOf(
-        WorkoutMove("Sentarse y levantarse", "Chair sit-to-stand", "Desde una silla estable, inclina ligeramente el tronco y ponte de pie. Vuelve a sentarte con control; usa las manos si lo necesitas.", "From a stable chair, lean slightly forward and stand. Sit back down with control; use your hands if needed.", "6 repeticiones cómodas", "6 comfortable repetitions", "Silla estable", "Stable chair"),
+        WorkoutMove("Elevación alternada de rodillas", "Alternating knee lifts", "De pie, eleva una rodilla a la vez a una altura cómoda. Mantén el equilibrio y hazlo despacio.", "Standing, lift one knee at a time to a comfortable height. Keep your balance and move slowly.", "6 por lado", "6 per side"),
         WorkoutMove("Empujes en pared", "Wall push-ups", "Coloca las manos en la pared a la altura del pecho. Flexiona los codos acercando el cuerpo y empuja para volver. Mantén el cuerpo alineado.", "Place hands on a wall at chest height. Bend elbows to bring your body closer, then push back. Keep your body aligned.", "6 repeticiones", "6 repetitions"),
         WorkoutMove("Puente de glúteos", "Glute bridge", "Túmbate boca arriba en una superficie cómoda, rodillas flexionadas. Eleva suavemente la cadera sin arquear la espalda y baja despacio.", "Lie on your back on a comfortable surface, knees bent. Gently lift hips without arching your back, then lower slowly.", "6 repeticiones", "6 repetitions", "Tapete opcional", "Mat optional"),
         WorkoutMove("Elevación de talones", "Calf raises", "De pie detrás de una silla estable, sujétate y eleva los talones lentamente. Baja con control.", "Stand behind a stable chair, hold it for support, and slowly raise your heels. Lower with control.", "8 repeticiones", "8 repetitions", "Silla estable", "Stable chair")
@@ -38,6 +38,7 @@ object WorkoutCatalog {
         if ("bands" in equipment) result += bandMove
         if ("dumbbells" in equipment) result += dumbbellMove
         result += bodyweight.take(if (result.isEmpty()) 3 else 2)
+        if (location == "home" && "chair" in equipment && result.size < 4) result += bodyweight.last()
         return result.take(4)
     }
 
