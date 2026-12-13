@@ -1,8 +1,16 @@
 # FitnessRPG
 
+## Version 0.3.0
+- Daily guided workouts: each workout is the lesson, with step-by-step movements and flexible rest.
+- Optional first-launch setup for age, experience and activity preference.
+- Daily workout streak saved locally, with a home-screen widget.
+- Spanish and English interface and Reppy companion.
+- Workout completion awards XP; users can skip movements or stop at any time.
+
+
 Android fitness companion with a futuristic RPG presentation and an evidence-informed Adaptive Fitness Engine (AFE).
 
-## Version 0.2.0
+## Version 0.2.0 (previous release)
 - Kotlin + Jetpack Compose dark RPG interface
 - Home dashboard with XP, level and progress
 - Mission board with low-pressure movement ideas
