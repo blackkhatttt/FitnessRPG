@@ -60,11 +60,11 @@ private fun FitnessRpgApp() {
  var workoutLocation by remember { mutableStateOf(store.loadWorkoutLocation()) }
  var workoutEquipment by remember { mutableStateOf(store.loadWorkoutEquipment()) }
  var workoutDays by remember { mutableStateOf(store.loadWorkoutDays()) }
- var streak by remember { mutableIntStateOf(store.loadCurrentStreak(LocalDate.now().toString(), previousScheduledDay)) }
  val today = LocalDate.now()
  val todayKey = today.toString()
  val previousScheduledDay = (1L..7L).map { today.minusDays(it) }
   .firstOrNull { it.dayOfWeek.value in workoutDays }?.toString() ?: today.minusDays(1).toString()
+ var streak by remember { mutableIntStateOf(store.loadCurrentStreak(todayKey, previousScheduledDay)) }
  val workoutMoves = WorkoutCatalog.forDay(today.dayOfYear, workoutPreference, workoutLocation, workoutEquipment)
  val workoutTitle = WorkoutCatalog.title(today.dayOfYear, language, workoutPreference)
  var workoutDoneToday by remember { mutableStateOf(store.loadWorkoutCompletedToday(todayKey)) }
@@ -236,6 +236,12 @@ private fun DailyWorkoutScreen(
      Text("🔥 $streak", color = Color(0xFFFFC46B), fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
     Text(WorkoutCatalog.description(language, location), color = Muted, fontSize = 13.sp)
+    Text(
+     (if (language == AppLanguage.SPANISH) "TU SEMANA · " else "YOUR WEEK · ") +
+      (if (language == AppLanguage.SPANISH) listOf("L", "M", "X", "J", "V", "S", "D") else listOf("M", "T", "W", "T", "F", "S", "S"))
+       .filterIndexed { index, _ -> index + 1 in workoutDays }.joinToString(" · "),
+     color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold
+    )
     Surface(color = Color(0xFF102B38), shape = RoundedCornerShape(14.dp)) { Text(WorkoutCatalog.warmup(language), color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(12.dp)) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
      StatChip("XP", xp.toString())
