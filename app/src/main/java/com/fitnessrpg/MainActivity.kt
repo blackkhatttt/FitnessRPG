@@ -102,7 +102,7 @@ private fun FitnessRpgApp() {
     when(tab) {
      Tab.HOME -> DailyWorkoutScreen(
       xp, completed.size, missions.size, decision, reppyCelebrationToken, language,
-      workoutTitle, workoutMoves, streak, workoutDoneToday, sessionActive, sessionIndex, workoutLocation,
+      workoutTitle, workoutMoves, streak, workoutDoneToday, sessionActive, sessionIndex,
       onStart = { sessionIndex = 0; sessionActive = true },
       onAdvance = {
        if (sessionIndex >= workoutMoves.lastIndex) {
@@ -115,7 +115,8 @@ private fun FitnessRpgApp() {
         WorkoutStreakWidget.refresh(context)
        } else sessionIndex++
       },
-      onFinishEarly = { sessionActive = false }
+      onFinishEarly = { sessionActive = false },
+      location = workoutLocation
      )
      Tab.MISSIONS -> MissionsScreen(missions, completed, decision, language) { mission ->
       if (mission.id !in completed) {
