@@ -33,6 +33,8 @@ class LocalProgressStore(context: Context) {
         preferences.edit().putString(KEY_AGE, value).apply()
     }
 
+    fun loadWorkoutPreference(): String = preferences.getString(KEY_WORKOUT_PREFERENCE, "variety").orEmpty()
+    fun saveWorkoutPreference(value: String) { preferences.edit().putString(KEY_WORKOUT_PREFERENCE, value).apply() }
     fun loadStreak(): Int = preferences.getInt(KEY_STREAK, 0).coerceAtLeast(0)
     fun loadLastWorkoutDate(): String = preferences.getString(KEY_LAST_WORKOUT, "").orEmpty()
     fun loadWorkoutCompletedToday(today: String): Boolean = loadLastWorkoutDate() == today
@@ -56,6 +58,7 @@ class LocalProgressStore(context: Context) {
         const val KEY_COMPLETED = "completed_missions"
         const val KEY_AGE = "age_text"
         const val KEY_LANGUAGE = "language"
+        const val KEY_WORKOUT_PREFERENCE = "workout_preference"
         const val KEY_STREAK = "workout_streak"
         const val KEY_LAST_WORKOUT = "last_workout_date"
     }
