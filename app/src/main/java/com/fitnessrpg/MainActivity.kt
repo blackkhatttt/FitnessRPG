@@ -1,10 +1,13 @@
 package com.fitnessrpg
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -56,9 +59,12 @@ private fun FitnessRpgApp() {
  var workoutPreference by remember { mutableStateOf(store.loadWorkoutPreference()) }
  var workoutLocation by remember { mutableStateOf(store.loadWorkoutLocation()) }
  var workoutEquipment by remember { mutableStateOf(store.loadWorkoutEquipment()) }
- var streak by remember { mutableIntStateOf(store.loadCurrentStreak(LocalDate.now().toString(), LocalDate.now().minusDays(1).toString())) }
+ var workoutDays by remember { mutableStateOf(store.loadWorkoutDays()) }
+ var streak by remember { mutableIntStateOf(store.loadCurrentStreak(LocalDate.now().toString(), previousScheduledDay)) }
  val today = LocalDate.now()
  val todayKey = today.toString()
+ val previousScheduledDay = (1L..7L).map { today.minusDays(it) }
+  .firstOrNull { it.dayOfWeek.value in workoutDays }?.toString() ?: today.minusDays(1).toString()
  val workoutMoves = WorkoutCatalog.forDay(today.dayOfYear, workoutPreference, workoutLocation, workoutEquipment)
  val workoutTitle = WorkoutCatalog.title(today.dayOfYear, language, workoutPreference)
  var workoutDoneToday by remember { mutableStateOf(store.loadWorkoutCompletedToday(todayKey)) }
@@ -106,7 +112,7 @@ private fun FitnessRpgApp() {
       onStart = { sessionIndex = 0; sessionActive = true },
       onAdvance = {
        if (sessionIndex >= workoutMoves.lastIndex) {
-        streak = store.completeWorkout(todayKey, today.minusDays(1).toString())
+        streak = store.completeWorkout(todayKey, previousScheduledDay)
         workoutDoneToday = true
         sessionActive = false
         xp += 30
@@ -116,7 +122,9 @@ private fun FitnessRpgApp() {
        } else sessionIndex++
       },
       onFinishEarly = { sessionActive = false },
-      location = workoutLocation
+      location = workoutLocation,
+      isScheduledDay = today.dayOfWeek.value in workoutDays,
+      workoutDays = workoutDays
      )
      Tab.MISSIONS -> MissionsScreen(missions, completed, decision, language) { mission ->
       if (mission.id !in completed) {
@@ -136,6 +144,7 @@ private fun FitnessRpgApp() {
       workoutPreference, { selected -> workoutPreference = selected; store.saveWorkoutPreference(selected) },
       workoutLocation, { selected -> workoutLocation = selected; store.saveWorkoutLocation(selected); workoutEquipment = emptySet(); store.saveWorkoutEquipment(emptySet()) },
       workoutEquipment, { selected -> workoutEquipment = selected; store.saveWorkoutEquipment(selected) },
+      workoutDays, { selected -> workoutDays = selected; store.saveWorkoutDays(selected) },
       showContinue = !setupCompleted,
       onContinue = { setupCompleted = true; store.saveSetupCompleted(true); tab = Tab.HOME }
      )
@@ -209,10 +218,12 @@ private fun DailyWorkoutScreen(
  xp: Int, done: Int, total: Int, decision: EngineDecision, celebrationToken: Int,
  language: AppLanguage, workoutTitle: String, moves: List<WorkoutMove>, streak: Int,
  workoutDone: Boolean, sessionActive: Boolean, sessionIndex: Int,
+ isScheduledDay: Boolean, workoutDays: Set<Int>,
  onStart: () -> Unit, onAdvance: () -> Unit, onFinishEarly: () -> Unit,
  location: String
 ) {
  val current = moves.getOrNull(sessionIndex)
+ val context = LocalContext.current
  Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
   ReppyCompanion(xp = xp, celebrationToken = celebrationToken, language = language)
   Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
@@ -233,6 +244,13 @@ private fun DailyWorkoutScreen(
     }
     if (workoutDone) {
      Text(if (language == AppLanguage.SPANISH) "¡Entrenamiento completado hoy! Descansar también es progreso. 🐱" else "Today's workout is complete! Rest is progress too. 🐱", color = Cyan, fontWeight = FontWeight.SemiBold)
+    } else if (!isScheduledDay) {
+     Surface(color = Color(0xFF202B43), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+       Text(if (language == AppLanguage.SPANISH) "🌿 HOY ES DÍA LIBRE" else "🌿 TODAY IS A REST DAY", color = Cyan, fontWeight = FontWeight.Bold)
+       Text(if (language == AppLanguage.SPANISH) "Reppy ha dejado este día libre según tu horario. Descansar, jugar y hacer actividades cotidianas también cuentan." else "Reppy left this day free based on your schedule. Rest, play and everyday activities count too.", color = Color.White, fontSize = 13.sp)
+      }
+     }
     } else if (sessionActive && current != null) {
      LinearProgressIndicator(
       progress = (sessionIndex + 1).toFloat() / moves.size.coerceAtLeast(1),
@@ -243,7 +261,17 @@ private fun DailyWorkoutScreen(
      Text(current.instruction(language), color = Muted, fontSize = 14.sp)
      Text(current.amount(language), color = Cyan, fontWeight = FontWeight.Bold)
      Text((if (language == AppLanguage.SPANISH) "Equipo: " else "Equipment: ") + current.equipment(language), color = Neon, fontSize = 12.sp)
-     ExerciseDemo(current, language)
+     if (current.videoUrl.isNotBlank()) {
+      OutlinedButton(
+       onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(current.videoUrl))) },
+       modifier = Modifier.fillMaxWidth()
+      ) {
+       Text(if (language == AppLanguage.SPANISH) "▶ Ver demostración en vídeo" else "▶ Watch real video demonstration")
+      }
+      Text(if (language == AppLanguage.SPANISH) "Vídeo educativo de British Heart Foundation. Se abrirá en YouTube." else "Educational video by the British Heart Foundation. It opens in YouTube.", color = Muted, fontSize = 10.sp)
+     } else {
+      Text(if (language == AppLanguage.SPANISH) "No hay vídeo verificado para este movimiento todavía." else "A verified video is not available for this move yet.", color = Muted, fontSize = 11.sp)
+     }
      Text(if (language == AppLanguage.SPANISH) "Pausa entre movimientos: descansa el tiempo que necesites." else "Between moves: rest for as long as you need.", color = Muted, fontSize = 11.sp)
      Button(onClick = onAdvance, modifier = Modifier.fillMaxWidth()) {
       Text(if (sessionIndex == moves.lastIndex) { if (language == AppLanguage.SPANISH) "Terminar entrenamiento · +30 XP" else "Finish workout · +30 XP" } else { if (language == AppLanguage.SPANISH) "Siguiente movimiento" else "Next move" })
@@ -325,10 +353,18 @@ private fun ProfileScreen(
  onWorkoutPreference: (String) -> Unit,
  workoutLocation: String, onWorkoutLocation: (String) -> Unit,
  workoutEquipment: Set<String>, onWorkoutEquipment: (Set<String>) -> Unit,
+ workoutDays: Set<Int>, onWorkoutDays: (Set<Int>) -> Unit,
  showContinue: Boolean,
  onContinue: () -> Unit
 ) {
  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+  ReppyCompanion(xp = 0, celebrationToken = 0, language = language)
+  Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF17243A)), shape = RoundedCornerShape(18.dp)) {
+   Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(if (language == AppLanguage.SPANISH) "🐱 ¡Hola! Soy Reppy." else "🐱 Hi! I'm Reppy.", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+    Text(if (language == AppLanguage.SPANISH) "Antes de preparar tu semana, cuéntame qué días tienes disponibles y si hay algo importante que debamos tener en cuenta. Puedes cambiar tus respuestas después." else "Before I plan your week, tell me which days work for you and whether there's anything important I should keep in mind. You can change your answers later.", color = Color.White, fontSize = 13.sp)
+   }
+  }
   SectionTitle(tr(language, "your_profile"))
   Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -344,7 +380,8 @@ private fun ProfileScreen(
      FilterChip(selected = experience == Experience.INTERMEDIATE, onClick = { onExperience(Experience.INTERMEDIATE) }, label = { Text(tr(language, "experienced")) })
     }
     Divider(color = Color(0xFF303A54))
-    SectionTitle(tr(language, "precautions"))
+    SectionTitle(if (language == AppLanguage.SPANISH) "¿ALGO RELEVANTE?" else "ANYTHING I SHOULD KNOW?")
+    Text(if (language == AppLanguage.SPANISH) "Si tienes una lesión, molestia o indicación profesional que pueda afectar tus actividades, marca la opción correspondiente. No necesitas escribir detalles médicos." else "If an injury, discomfort or professional advice may affect your activities, select the relevant option. You do not need to enter medical details.", color = Muted, fontSize = 11.sp)
     Row(verticalAlignment = Alignment.CenterVertically) {
      Checkbox(checked = restrictions, onCheckedChange = onRestrictions)
      Text(tr(language, "restriction"), color = Color.White, fontSize = 12.sp)
@@ -380,6 +417,24 @@ private fun ProfileScreen(
    }
   }
   Divider(color = Color(0xFF303A54))
+  SectionTitle(if (language == AppLanguage.SPANISH) "¿QUÉ DÍAS TIENES DISPONIBLES?" else "WHICH DAYS ARE YOU AVAILABLE?")
+  Text(if (language == AppLanguage.SPANISH) "Elige los días en los que normalmente te viene bien moverte. Los demás quedarán libres; no tienes que entrenar a diario." else "Choose the days that usually work for you. The others will stay free; you do not need to work out every day.", color = Muted, fontSize = 12.sp)
+  val dayOptions = if (language == AppLanguage.SPANISH)
+   listOf(1 to "Lun", 2 to "Mar", 3 to "Mié", 4 to "Jue", 5 to "Vie", 6 to "Sáb", 7 to "Dom")
+  else listOf(1 to "Mon", 2 to "Tue", 3 to "Wed", 4 to "Thu", 5 to "Fri", 6 to "Sat", 7 to "Sun")
+  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+   dayOptions.forEach { (day, label) ->
+    FilterChip(selected = day in workoutDays, onClick = {
+     onWorkoutDays(if (day in workoutDays) workoutDays - day else workoutDays + day)
+    }, label = { Text(label) })
+   }
+  }
+  Text(if (workoutDays.isEmpty()) {
+   if (language == AppLanguage.SPANISH) "Selecciona al menos un día para crear tu horario." else "Select at least one day to create your schedule."
+  } else {
+   if (language == AppLanguage.SPANISH) "Tu horario se puede editar cuando quieras." else "You can edit your schedule anytime."
+  }, color = Muted, fontSize = 11.sp)
+  Divider(color = Color(0xFF303A54))
   SectionTitle(if (language == AppLanguage.SPANISH) "¿QUÉ ACTIVIDAD PREFIERES?" else "WHICH ACTIVITY DO YOU PREFER?")
   Text(if (language == AppLanguage.SPANISH) "Esto solo ayuda a elegir el estilo de tus entrenamientos. Puedes cambiarlo cuando quieras." else "This only helps choose the style of your workouts. You can change it anytime.", color = Muted, fontSize = 12.sp)
   Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -396,7 +451,7 @@ private fun ProfileScreen(
   }
   StatusCard(decision, language)
   if (showContinue) {
-   Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+   Button(onClick = onContinue, enabled = workoutDays.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
     Text(if (language == AppLanguage.SPANISH) "Guardar y comenzar" else "Save and start")
    }
   }
