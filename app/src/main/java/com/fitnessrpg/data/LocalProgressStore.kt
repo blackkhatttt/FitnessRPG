@@ -40,6 +40,8 @@ class LocalProgressStore(context: Context) {
     fun loadWorkoutPreference(): String = preferences.getString(KEY_WORKOUT_PREFERENCE, "variety").orEmpty()
     fun saveWorkoutPreference(value: String) { preferences.edit().putString(KEY_WORKOUT_PREFERENCE, value).apply() }
     fun loadStreak(): Int = preferences.getInt(KEY_STREAK, 0).coerceAtLeast(0)
+    fun loadCurrentStreak(today: String, yesterday: String): Int =
+        if (loadLastWorkoutDate() == today || loadLastWorkoutDate() == yesterday) loadStreak() else 0
     fun loadLastWorkoutDate(): String = preferences.getString(KEY_LAST_WORKOUT, "").orEmpty()
     fun loadWorkoutCompletedToday(today: String): Boolean = loadLastWorkoutDate() == today
 
