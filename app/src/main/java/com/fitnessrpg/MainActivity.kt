@@ -53,7 +53,7 @@ private fun FitnessRpgApp() {
  var completed by remember { mutableStateOf(store.loadCompletedMissionIds()) }
  var restrictions by remember { mutableStateOf(false) }
  var symptoms by remember { mutableStateOf(false) }
- var tab by remember { mutableStateOf(if (store.loadSetupCompleted()) Tab.HOME else Tab.PROFILE) }
+ var tab by remember { mutableStateOf(if (store.loadSetupCompleted() && store.loadWorkoutDays().isNotEmpty()) Tab.HOME else Tab.PROFILE) }
  var reppyCelebrationToken by remember { mutableIntStateOf(0) }
  var language by remember { mutableStateOf(AppLanguage.fromCode(store.loadLanguage())) }
  var workoutPreference by remember { mutableStateOf(store.loadWorkoutPreference()) }
@@ -145,7 +145,7 @@ private fun FitnessRpgApp() {
       workoutLocation, { selected -> workoutLocation = selected; store.saveWorkoutLocation(selected); workoutEquipment = emptySet(); store.saveWorkoutEquipment(emptySet()) },
       workoutEquipment, { selected -> workoutEquipment = selected; store.saveWorkoutEquipment(selected) },
       workoutDays, { selected -> workoutDays = selected; store.saveWorkoutDays(selected) },
-      showContinue = !setupCompleted,
+      showContinue = !setupCompleted || workoutDays.isEmpty(),
       onContinue = { setupCompleted = true; store.saveSetupCompleted(true); tab = Tab.HOME }
      )
      Tab.SOURCES -> SourcesScreen(language)
