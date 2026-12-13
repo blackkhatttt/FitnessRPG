@@ -33,10 +33,30 @@ class LocalProgressStore(context: Context) {
         preferences.edit().putString(KEY_AGE, value).apply()
     }
 
+    fun loadStreak(): Int = preferences.getInt(KEY_STREAK, 0).coerceAtLeast(0)
+    fun loadLastWorkoutDate(): String = preferences.getString(KEY_LAST_WORKOUT, "").orEmpty()
+    fun loadWorkoutCompletedToday(today: String): Boolean = loadLastWorkoutDate() == today
+
+    fun completeWorkout(today: String, yesterday: String): Int {
+        val last = loadLastWorkoutDate()
+        val current = when {
+            last == today -> loadStreak()
+            last == yesterday -> loadStreak() + 1
+            else -> 1
+        }
+        preferences.edit()
+            .putInt(KEY_STREAK, current)
+            .putString(KEY_LAST_WORKOUT, today)
+            .apply()
+        return current
+    }
+
     private companion object {
         const val KEY_XP = "xp"
         const val KEY_COMPLETED = "completed_missions"
         const val KEY_AGE = "age_text"
         const val KEY_LANGUAGE = "language"
+        const val KEY_STREAK = "workout_streak"
+        const val KEY_LAST_WORKOUT = "last_workout_date"
     }
 }
