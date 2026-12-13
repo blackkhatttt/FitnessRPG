@@ -54,7 +54,7 @@ private fun FitnessRpgApp() {
  var reppyCelebrationToken by remember { mutableIntStateOf(0) }
  var language by remember { mutableStateOf(AppLanguage.fromCode(store.loadLanguage())) }
  var workoutPreference by remember { mutableStateOf(store.loadWorkoutPreference()) }
- var streak by remember { mutableIntStateOf(store.loadStreak()) }
+ var streak by remember { mutableIntStateOf(store.loadCurrentStreak(LocalDate.now().toString(), LocalDate.now().minusDays(1).toString())) }
  val today = LocalDate.now()
  val todayKey = today.toString()
  val workoutMoves = WorkoutCatalog.forDay(today.dayOfYear, workoutPreference)
