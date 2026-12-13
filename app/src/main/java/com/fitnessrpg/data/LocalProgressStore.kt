@@ -43,6 +43,11 @@ class LocalProgressStore(context: Context) {
     fun saveWorkoutLocation(value: String) { preferences.edit().putString(KEY_WORKOUT_LOCATION, value).apply() }
     fun loadWorkoutEquipment(): Set<String> = preferences.getStringSet(KEY_WORKOUT_EQUIPMENT, emptySet())?.toSet() ?: emptySet()
     fun saveWorkoutEquipment(value: Set<String>) { preferences.edit().putStringSet(KEY_WORKOUT_EQUIPMENT, value.toSet()).apply() }
+    fun loadWorkoutDays(): Set<Int> =
+        preferences.getStringSet(KEY_WORKOUT_DAYS, emptySet())?.mapNotNull { it.toIntOrNull() }?.filter { it in 1..7 }?.toSet() ?: emptySet()
+    fun saveWorkoutDays(value: Set<Int>) {
+        preferences.edit().putStringSet(KEY_WORKOUT_DAYS, value.filter { it in 1..7 }.map { it.toString() }.toSet()).apply()
+    }
 
     fun loadStreak(): Int = preferences.getInt(KEY_STREAK, 0).coerceAtLeast(0)
     fun loadCurrentStreak(today: String, yesterday: String): Int =
@@ -74,6 +79,7 @@ class LocalProgressStore(context: Context) {
         const val KEY_WORKOUT_PREFERENCE = "workout_preference"
         const val KEY_WORKOUT_LOCATION = "workout_location"
         const val KEY_WORKOUT_EQUIPMENT = "workout_equipment"
+        const val KEY_WORKOUT_DAYS = "workout_days"
         const val KEY_STREAK = "workout_streak"
         const val KEY_LAST_WORKOUT = "last_workout_date"
     }
