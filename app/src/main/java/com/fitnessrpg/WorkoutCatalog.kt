@@ -4,7 +4,8 @@ data class WorkoutMove(
     val nameEs: String, val nameEn: String,
     val instructionEs: String, val instructionEn: String,
     val amountEs: String, val amountEn: String,
-    val equipmentEs: String = "Ninguno", val equipmentEn: String = "None"
+    val equipmentEs: String = "Ninguno", val equipmentEn: String = "None",
+    val videoUrl: String = ""
 ) {
     fun name(language: AppLanguage) = if (language == AppLanguage.SPANISH) nameEs else nameEn
     fun instruction(language: AppLanguage) = if (language == AppLanguage.SPANISH) instructionEs else instructionEn
@@ -16,9 +17,9 @@ data class WorkoutMove(
 object WorkoutCatalog {
     private val bodyweight = listOf(
         WorkoutMove("Elevación alternada de rodillas", "Alternating knee lifts", "De pie, eleva una rodilla a la vez a una altura cómoda. Mantén el equilibrio y hazlo despacio.", "Standing, lift one knee at a time to a comfortable height. Keep your balance and move slowly.", "6 por lado", "6 per side"),
-        WorkoutMove("Empujes en pared", "Wall push-ups", "Coloca las manos en la pared a la altura del pecho. Flexiona los codos acercando el cuerpo y empuja para volver. Mantén el cuerpo alineado.", "Place hands on a wall at chest height. Bend elbows to bring your body closer, then push back. Keep your body aligned.", "6 repeticiones", "6 repetitions"),
-        WorkoutMove("Puente de glúteos", "Glute bridge", "Túmbate boca arriba en una superficie cómoda, rodillas flexionadas. Eleva suavemente la cadera sin arquear la espalda y baja despacio.", "Lie on your back on a comfortable surface, knees bent. Gently lift hips without arching your back, then lower slowly.", "6 repeticiones", "6 repetitions", "Tapete opcional", "Mat optional"),
-        WorkoutMove("Elevación de talones", "Calf raises", "De pie detrás de una silla estable, sujétate y eleva los talones lentamente. Baja con control.", "Stand behind a stable chair, hold it for support, and slowly raise your heels. Lower with control.", "8 repeticiones", "8 repetitions", "Silla estable", "Stable chair")
+        WorkoutMove("Empujes en pared", "Wall push-ups", "Coloca las manos en la pared a la altura del pecho. Flexiona los codos acercando el cuerpo y empuja para volver. Mantén el cuerpo alineado.", "Place hands on a wall at chest height. Bend elbows to bring your body closer, then push back. Keep your body aligned.", "6 repeticiones", "6 repetitions", videoUrl = "https://www.youtube.com/watch?v=NkHMLUmckUI&t=320s"),
+        WorkoutMove("Puente de glúteos", "Glute bridge", "Túmbate boca arriba en una superficie cómoda, rodillas flexionadas. Eleva suavemente la cadera sin arquear la espalda y baja despacio.", "Lie on your back on a comfortable surface, knees bent. Gently lift hips without arching your back, then lower slowly.", "6 repeticiones", "6 repetitions", "Tapete opcional", "Mat optional", "https://www.youtube.com/watch?v=NkHMLUmckUI&t=274s"),
+        WorkoutMove("Elevación de talones", "Calf raises", "De pie detrás de una silla estable, sujétate y eleva los talones lentamente. Baja con control.", "Stand behind a stable chair, hold it for support, and slowly raise your heels. Lower with control.", "8 repeticiones", "8 repetitions", "Silla estable", "Stable chair", "https://www.youtube.com/watch?v=NkHMLUmckUI&t=42s")
     )
     private val bandMove = WorkoutMove("Remo con banda", "Resistance-band row", "Usa únicamente un anclaje diseñado para bandas. Tira llevando los codos atrás, sin encoger los hombros. Si no hay anclaje seguro, omite el ejercicio.", "Use only an anchor designed for resistance bands. Pull elbows back without shrugging. Skip if there is no safe anchor.", "6 repeticiones suaves", "6 gentle repetitions", "Banda y anclaje seguro", "Band and secure anchor")
     private val dumbbellMove = WorkoutMove("Remo apoyado con mancuerna ligera", "Supported light dumbbell row", "Apoya una mano en un banco estable y mantén la espalda cómoda. Lleva la mancuerna ligera hacia la cadera sin girar el tronco. Pide que revisen tu técnica.", "Support one hand on a stable bench and keep your back comfortable. Bring a light dumbbell toward your hip without twisting. Ask someone to check your form.", "6 por lado, con supervisión", "6 per side, supervised", "Mancuerna ligera y banco", "Light dumbbell and bench")
